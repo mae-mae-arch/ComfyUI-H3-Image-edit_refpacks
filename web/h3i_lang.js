@@ -118,6 +118,15 @@ function addUploadButton(node, n) {
     button.label = (texts?.buttons.upload[lang] ?? "📤 Upload Photo {n}").replace("{n}", n);
 }
 
+// the Run result is only sent as data, so the viewer node draws its own read-only text box
+function addPromptBox(node) {
+    const box = Object.assign(document.createElement("textarea"), { readOnly: true, placeholder: "..." });
+    box.style.cssText = "width:100%;height:100%;resize:none;box-sizing:border-box;font:13px sans-serif;background:#1b1b1b;color:#ddd;border:1px solid #555;padding:6px";
+    node.addDOMWidget("enhanced_prompt", "customtext", box, { serialize: false, getMinHeight: () => 240 });
+    node.size = [Math.max(node.size[0], 560), Math.max(node.size[1], 420)];
+    node.onExecuted = (output) => { box.value = output.text?.[0] ?? ""; };
+}
+
 function setLang(code, paint) {
     lang = code;
     localStorage.setItem(KEY, code);
@@ -148,6 +157,7 @@ app.registerExtension({
     },
     afterConfigureGraph() { apply(); },
     nodeCreated(node) {
+        if (node.comfyClass === "H3ImagePromptViewer") addPromptBox(node);
         if (node.comfyClass !== "H3ImageMakeRefPack") return;
         const button = node.addWidget("button", "h3i_save_refpack", null, async () => {
             const flag = node.widgets.find((widget) => widget.name === "save_now");
