@@ -1,0 +1,182 @@
+{
+  "nodes": {
+    "H3ImageModels": {
+      "description": "Pick all model files and LoRAs here. One-time setup.",
+      "inputs": {
+        "diffusion_model": "MiniMax H3 Image model (models/diffusion_models).",
+        "text_encoder": "Qwen3-VL 32B text encoder (models/text_encoders).",
+        "vae": "MiniMax H3 IMAGE VAE, not the video VAE (models/vae).",
+        "speed_lora_on": "ON/OFF for the speed-up (turbo) LoRA.",
+        "speed_lora": "Speed-up (turbo) LoRA file (models/loras). None = no LoRA.",
+        "speed_lora_strength": "LoRA strength. 1.0 = full, 0.6-0.8 = gentler.",
+        "speed_lora_trigger": "LoRA trigger words. Added to the front of the prompt automatically while the LoRA is ON. May be empty.",
+        "speed_lora_steps": "Steps used while the speed LoRA is ON (replaces the steps in Settings).",
+        "realism_lora_on": "ON/OFF for the people-realism LoRA.",
+        "realism_lora": "People-realism LoRA file (models/loras). None = no LoRA.",
+        "realism_lora_strength": "LoRA strength. 1.0 = full, 0.6-0.8 = gentler.",
+        "realism_lora_trigger": "LoRA trigger words. Added to the front of the prompt automatically while the LoRA is ON. May be empty.",
+        "extra_lora_on": "ON/OFF for the extra LoRA.",
+        "extra_lora": "Extra LoRA file (models/loras). None = no LoRA.",
+        "extra_lora_strength": "LoRA strength. 1.0 = full, 0.6-0.8 = gentler.",
+        "extra_lora_trigger": "LoRA trigger words. Added to the front of the prompt automatically while the LoRA is ON. May be empty."
+      },
+      "outputs": {
+        "models": "Connect to models of the Studio node."
+      }
+    },
+    "H3ImageSettings": {
+      "description": "All generation settings. The starting values are listed in the DEFAULT SETTINGS note.",
+      "inputs": {
+        "megapixels": "Output size (megapixels). 4 = recommended. 16 = native and larger, but slower and may show square patches.",
+        "aspect_ratio": "Output shape when no image is uploaded (RefPacks only). With an uploaded image, its own shape is used.",
+        "seed": "Same seed + same settings = same result.",
+        "steps": "6 is this model's default. Not used while the speed LoRA is ON.",
+        "cfg": "Leave at 1.0.",
+        "sampler": "Default: euler.",
+        "scheduler": "Default: simple.",
+        "denoise": "Leave at 1.0."
+      },
+      "outputs": {
+        "settings": "Connect to settings of the Studio node."
+      }
+    },
+    "H3ImagePromptEnhancer": {
+      "description": "AI expands and improves your short prompt before generating. Turn enhance_prompt OFF to use your prompt exactly (faster).",
+      "inputs": {
+        "enhance_prompt": "ON: the AI expands and improves your prompt. OFF: your prompt is used exactly and the run is faster.",
+        "enhancer_model": "Qwen3.5 9B that expands the prompt (models/text_encoders). Only used while enhance_prompt is ON.",
+        "enhancer_seed": "Change it to get a different version of the expanded prompt.",
+        "max_length": "Longest answer of the enhancer.",
+        "thinking": "The enhancer thinks first before it answers.",
+        "temperature": "How creative the enhancer is.",
+        "top_k": "Enhancer sampling.",
+        "top_p": "Enhancer sampling.",
+        "system_prompt": "Main instruction of the enhancer: how it answers. Edit it to change the answer format. The answer must still be JSON with expanded_caption, otherwise no prompt can be read.",
+        "task_prompt": "Task template and style of the enhancer. It must contain {input text}: your prompt is inserted there. You can add your own rules, e.g. 'Always keep the camera angle'."
+      },
+      "outputs": {
+        "enhancer": "Connect to enhancer of the Studio node."
+      }
+    },
+    "H3ImageMakeRefPack": {
+      "description": "Turn 1 to 4 pictures into a RefPack. Usable right away in this workflow, and it can also be saved to models/refpacks for later.",
+      "inputs": {
+        "category": "Kind of RefPack. It is also saved there: models/refpacks/<folder>.",
+        "name": "RefPack name. You write it in the prompt as <name>. No / \\ : * ? \" < > |.",
+        "photo_1": "Picture for the RefPack. To REMOVE it, choose None. Different angles of the same person or place work best (front, side, back).",
+        "photo_2": "Picture for the RefPack. To REMOVE it, choose None. Different angles of the same person or place work best (front, side, back).",
+        "photo_3": "Picture for the RefPack. To REMOVE it, choose None. Different angles of the same person or place work best (front, side, back).",
+        "photo_4": "Picture for the RefPack. To REMOVE it, choose None. Different angles of the same person or place work best (front, side, back).",
+        "images": "Optional: connect pictures from another node. They are added after the photos above.",
+        "reference_megapixels": "Size of each picture in the RefPack (megapixels). 0.3 = H3 recommended. Raise it for finer faces or clothes, but it is heavier.",
+        "overwrite": "OFF: refuses when a RefPack with that name exists. ON: replaces the old one.",
+        "video_vae_name": "Video VAE used when saving the RefPack. It is not loaded when you are not saving.",
+        "save_now": "When OFF nothing is saved and normal runs are not slowed down. The 💾 Save RefPack button switches it ON briefly and only this node runs."
+      },
+      "outputs": {
+        "refpacks": "Connect to extra_refpacks of the 🗂 H3 Image RefPacks node to use it right away."
+      }
+    },
+    "H3ImageRefPacks": {
+      "description": "Pick Character (up to 2) and Location (1) RefPacks as picture references. Write the pack's <name> in the prompt, e.g. <babe> standing in <hotel>.",
+      "inputs": {
+        "extra_refpacks": "Optional: connect the output of 🧩 H3 Image → RefPack to use the new pictures right away. They come after the packs chosen above."
+      },
+      "outputs": {
+        "refpacks": "Connect to refpacks of the Studio node."
+      }
+    },
+    "H3ImageStudio": {
+      "description": "Put the image and prompt here, then press Run.",
+      "inputs": {
+        "models": "From the Models + LoRA node.",
+        "settings": "From the Settings node.",
+        "enhancer": "From the Prompt Enhancer node.",
+        "image": "The image to edit (<Picture 1>). To REMOVE the image, choose None in the list. With None only RefPacks are used and the size comes from aspect_ratio and megapixels in Settings.",
+        "prompt": "What should be done? E.g. Replace the taxi in <Picture 1> with a pink ice-cream truck. You can also write a RefPack name, e.g. <mara> standing in <hotel>.",
+        "refpacks": "Optional: from the RefPacks node. They follow your image (<Picture 2>, <Picture 3>...).",
+        "references": "Optional: extra references. picture_2 = <Picture 2> in the prompt."
+      },
+      "outputs": {
+        "result": "The edited image.",
+        "original": "The input image, resized to the output size.",
+        "final_prompt": "The prompt that was actually used (expanded, with trigger words)."
+      }
+    },
+    "H3ImageSave": {
+      "description": "Saves the result to the folder and file name you choose.",
+      "inputs": {
+        "images": "Images to save.",
+        "folder": "Folder on your computer, e.g. D:\\MyPictures\\H3. A name only (e.g. MyEdits) = inside the ComfyUI output folder. The folder is created if missing.",
+        "filename": "File name without extension. {date} (2026-12-12) and {time} (153045) work, e.g. babe_{date}.",
+        "format": "png = best quality and includes the workflow. jpg/webp = smaller files.",
+        "if_exists": "When a file with that name exists: add number = makes a new one (_2, _3...), nothing is overwritten. overwrite = replaces the old one.",
+        "quality": "Only for jpg and webp. Higher = better but bigger."
+      },
+      "outputs": {
+        "saved_path": "Full path of the last saved file."
+      }
+    }
+  },
+  "slots": {
+    "character": "RefPack from models/refpacks/characters. Write the file name (e.g. babe) in the prompt as <babe>. If none, choose None.",
+    "location": "RefPack from models/refpacks/locations. Write the file name (e.g. hotel) in the prompt as <hotel>. If none, choose None."
+  },
+  "titles": [
+    [
+      "🎨 H3 Image Studio — larawan + prompt",
+      "🎨 H3 Image Studio — image + prompt"
+    ],
+    [
+      "💾 H3 Image Save — resulta",
+      "💾 H3 Image Save — result"
+    ]
+  ],
+  "groups": [
+    [
+      "📌 BASAHIN — links at default settings",
+      "📌 READ FIRST — links and default settings"
+    ],
+    [
+      "STEP 1 — Models, LoRA, Settings",
+      "STEP 1 — Models, LoRA, Settings"
+    ],
+    [
+      "STEP 2 — Prompt Enhancer (puwedeng i-edit)",
+      "STEP 2 — Prompt Enhancer (editable)"
+    ],
+    [
+      "STEP 3 — RefPacks (gumawa ng bago o pumili)",
+      "STEP 3 — RefPacks (make new or pick saved)"
+    ],
+    [
+      "STEP 4 — Larawan + prompt, tapos Run",
+      "STEP 4 — Image + prompt, then Run"
+    ],
+    [
+      "STEP 5 — Resulta + folder",
+      "STEP 5 — Result + folder"
+    ]
+  ],
+  "notes": {
+    "📥 Model Links": "links",
+    "📋 Default Settings": "defaults",
+    "✍️ Prompt Rules": "rules"
+  },
+  "buttons": {
+    "save_refpack": {
+      "tg": "💾 I-save ang RefPack",
+      "en": "💾 Save RefPack"
+    },
+    "upload": {
+      "tg": "📤 Mag-upload ng Photo {n}",
+      "en": "📤 Upload Photo {n}"
+    }
+  },
+  "toast": {
+    "saved": {
+      "tg": "Na-save ang RefPack",
+      "en": "RefPack saved"
+    }
+  }
+}
