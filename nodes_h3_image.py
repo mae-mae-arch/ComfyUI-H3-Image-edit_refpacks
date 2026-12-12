@@ -340,8 +340,8 @@ class H3ImageStudio(io.ComfyNode):
             number = re.fullmatch(r"Picture (\d+)", tag)
             if not number or not 1 <= int(number.group(1)) <= len(pictures):
                 known = ", ".join("<" + a + ">" for a in aliases)
-                raise ValueError(_t(f"Hindi kilala ang <{tag}> sa prompt. Puwede lang: <Picture 1> hanggang <Picture {len(pictures)}> o ang pangalan ng RefPack ({known or 'walang RefPack'}).",
-                                    f"Unknown <{tag}> in the prompt. Only <Picture 1> to <Picture {len(pictures)}> or a RefPack name ({known or 'no RefPack selected'}) are allowed."))
+                raise ValueError(_t(f"Hindi kilala ang <{tag}> sa prompt. Puwede lang: <Picture 1> hanggang <Picture {len(pictures)}> o ang pangalan ng RefPack na napili sa slot ({known or 'walang RefPack'}). Kung <{tag}> ay RefPack, piliin ito sa Character o Location slot ng RefPacks node.",
+                                    f"Unknown <{tag}> in the prompt. Only <Picture 1> to <Picture {len(pictures)}> or a RefPack name selected in a slot ({known or 'no RefPack selected'}). If <{tag}> is a RefPack, select it in a Character or Location slot of the RefPacks node."))
 
         model = g.node("UNETLoader", unet_name=models["diffusion_model"], weight_dtype="default").out(0)
         for name, strength in models["loras"]:
