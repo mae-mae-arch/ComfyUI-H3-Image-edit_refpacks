@@ -59,7 +59,7 @@
       }
     },
     "H3ImageMakeRefPack": {
-      "description": "Turn 1 to 4 pictures into a RefPack. Usable right away in this workflow, and it can also be saved to models/refpacks for later.",
+      "description": "Turns 1 to 4 pictures into a RefPack, and can add a voice in the same file. Usable right away in this workflow, and can also be saved in models/refpacks for later.",
       "inputs": {
         "category": "Kind of RefPack. It is also saved there: models/refpacks/<folder>.",
         "name": "RefPack name. You write it in the prompt as <name>. No / \\ : * ? \" < > |.",
@@ -71,7 +71,10 @@
         "reference_megapixels": "Size of each picture in the RefPack (megapixels). 0.3 = H3 recommended. Raise it for finer faces or clothes, but it is heavier.",
         "overwrite": "OFF: refuses when a RefPack with that name exists. ON: replaces the old one.",
         "video_vae_name": "Video VAE used when saving the RefPack. It is not loaded when you are not saving.",
-        "save_now": "When OFF nothing is saved and normal runs are not slowed down. The 💾 Save RefPack button switches it ON briefly and only this node runs."
+        "save_now": "When OFF nothing is saved and normal runs are not slowed down. The 💾 Save RefPack button switches it ON briefly and only this node runs.",
+        "voice": "Optional: a voice sample of the character. It is stored in the same RefPack as the pictures, so face and voice stay together. Only the H3 video workflow uses it; this image workflow does not. To REMOVE it, choose None.",
+        "audio": "Optional: connect a voice from a Load Audio node. It has priority over the Voice above.",
+        "audio_vae_name": "Audio VAE for the voice. Only used when a Voice is set and you are saving."
       },
       "outputs": {
         "refpacks": "Connect to extra_refpacks of the 🗂 H3 Image RefPacks node to use it right away."
@@ -182,6 +185,10 @@
     "upload": {
       "tg": "📤 Mag-upload ng Photo {n}",
       "en": "📤 Upload Photo {n}"
+    },
+    "upload_voice": {
+      "tg": "📤 Mag-upload ng Voice",
+      "en": "📤 Upload Voice"
     }
   },
   "toast": {

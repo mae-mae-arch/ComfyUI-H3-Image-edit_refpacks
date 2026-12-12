@@ -17,6 +17,7 @@ import numpy as np
 import torch
 from comfy.cli_args import args
 from comfy_api.latest import ComfyExtension, io, ui
+from comfy_extras.nodes_audio import load as load_audio
 from comfy_execution.graph_utils import GraphBuilder
 from aiohttp import web
 from PIL import Image, ImageOps
@@ -168,10 +169,11 @@ class H3ImageMakeRefPack(io.ComfyNode):
     @classmethod
     def define_schema(cls):
         photos = [NO_IMAGE] + sorted(nodes.LoadImage.INPUT_TYPES()["required"]["image"][0])
+        voices = [NO_IMAGE] + sorted(folder_paths.filter_files_content_types(os.listdir(folder_paths.get_input_directory()), ["audio", "video"]))
         return io.Schema(
             node_id="H3ImageMakeRefPack",
             display_name="🧩 H3 Image → RefPack",
-            description="Gawing RefPack ang 1 hanggang 4 na larawan. Magagamit agad sa workflow na ito, at puwede ring i-save sa models/refpacks para sa susunod.",
+            description="Gawing RefPack ang 1 hanggang 4 na larawan, at puwedeng dagdagan ng boses (voice) sa iisang file. Magagamit agad sa workflow na ito, at puwede ring i-save sa models/refpacks para sa susunod.",
             category=CATEGORY,
             is_output_node=True,
             inputs=[
@@ -180,9 +182,13 @@ class H3ImageMakeRefPack(io.ComfyNode):
                 *[io.Combo.Input(f"photo_{i}", options=photos, default=NO_IMAGE, upload=io.UploadType.image, display_name=f"Photo {i}",
                                  tooltip="Larawan para sa RefPack. Para ALISIN, piliin ang None. Mas maganda kung magkakaibang anggulo ng iisang tao o lugar (harap, gilid, likod).") for i in range(1, 5)],
                 io.Image.Input("images", optional=True, tooltip="Opsyonal: ikabit ang larawan galing sa ibang node. Idadagdag pagkatapos ng mga photo sa itaas."),
+                io.Combo.Input("voice", options=voices, default=NO_IMAGE, upload=io.UploadType.audio, display_name="Voice",
+                               tooltip="Opsyonal: sample ng boses ng tauhan. Isasama sa iisang RefPack kasama ng mga larawan, para magkasama ang mukha at boses. Ginagamit lang ito ng H3 video workflow; hindi ito ginagamit ng image workflow na ito. Para ALISIN, piliin ang None."),
+                io.Audio.Input("audio", optional=True, tooltip="Opsyonal: ikabit ang boses galing sa Load Audio node. Mas mataas ang prayoridad nito kaysa sa Voice sa itaas."),
                 io.Float.Input("reference_megapixels", default=0.3, min=0.01, max=8.0, step=0.05, tooltip="Laki ng bawat larawan sa RefPack (megapixels). 0.3 = rekomendado ng H3. Taasan para sa mas pinong mukha o damit, pero mas mabigat."),
                 io.Boolean.Input("overwrite", default=False, tooltip="OFF: hindi papayag kung may RefPack nang ganoong pangalan. ON: papalitan ang luma."),
                 _model_input("video_vae_name", "vae", "minimax_h3_video_vae_int8_convrot.safetensors", "Video VAE na gagamitin sa pag-save ng RefPack. Hindi ito ni-lo-load kapag hindi nagse-save."),
+                _model_input("audio_vae_name", "vae", "minimax_h3_audio_vae_fp32.safetensors", "Audio VAE para sa boses. Ginagamit lang kapag may Voice at nagse-save."),
                 io.Boolean.Input("save_now", default=False, tooltip="Kapag OFF, walang ise-save at walang bagal sa normal na Run. Pindutin ang 💾 Save RefPack button; ino-on nito ito sandali at ang node na ito lang ang tatakbo."),
             ],
             outputs=[RefPacks.Output(display_name="refpacks", tooltip="Ikabit sa extra_refpacks ng 🗂 H3 Image RefPacks node para magamit agad.")],
@@ -191,8 +197,8 @@ class H3ImageMakeRefPack(io.ComfyNode):
     @classmethod
     def validate_inputs(cls, **inputs):
         for key, value in inputs.items():
-            if key.startswith("photo_") and value != NO_IMAGE and not folder_paths.exists_annotated_filepath(value):
-                return f"Invalid image file: {value}"
+            if key in ("voice", *(f"photo_{i}" for i in range(1, 5))) and value != NO_IMAGE and not folder_paths.exists_annotated_filepath(value):
+                return f"Invalid file: {value}"
         return True
 
     @classmethod
@@ -200,23 +206,32 @@ class H3ImageMakeRefPack(io.ComfyNode):
         return float("nan") if save_now else "idle"
 
     @classmethod
-    def execute(cls, category, name, reference_megapixels, overwrite, video_vae_name, save_now, images=None, **photos):
+    def execute(cls, category, name, voice, reference_megapixels, overwrite, video_vae_name, audio_vae_name, save_now, images=None, audio=None, **photos):
         frames = [_load_photo(photo) for photo in photos.values() if photo != NO_IMAGE]
+        if audio is None and voice != NO_IMAGE:
+            waveform, sample_rate = load_audio(folder_paths.get_annotated_filepath(voice))
+            audio = {"waveform": waveform.unsqueeze(0), "sample_rate": sample_rate}
         if images is not None:
             frames += [images[i:i + 1] for i in range(images.shape[0])]
         name = name.strip()
         output = {}
         if save_now:
-            if not frames:
-                raise ValueError(_t("Walang larawan. Pumili ng kahit isang Photo o ikabit ang images.", "No pictures. Choose at least one Photo or connect images."))
+            if not frames and audio is None:
+                raise ValueError(_t("Walang larawan at walang boses. Pumili ng kahit isang Photo o Voice.", "No pictures and no voice. Choose at least one Photo or a Voice."))
             if not name or re.search(r'[/\\:*?"<>|]', name):
                 raise ValueError(_t("Maglagay ng malinis na pangalan (walang / \\ : * ? \" < > |).", "Enter a clean name (no / \\ : * ? \" < > |)."))
-            encode, save = (nodes.NODE_CLASS_MAPPINGS.get(key) for key in ("BExplainsH3EncodeImages", "BExplainsSaveRefPack"))
-            if encode is None or save is None:
+            encode, encode_audio, save = (nodes.NODE_CLASS_MAPPINGS.get(key) for key in ("BExplainsH3EncodeImages", "BExplainsH3EncodeAudio", "BExplainsSaveRefPack"))
+            if encode is None or encode_audio is None or save is None:
                 raise RuntimeError(_t("Kailangan ang BExplains_RefPacks at BExplains_H3_RefPacks para mag-save ng RefPack. I-install ang mga iyon at i-restart ang ComfyUI.",
                                       "Saving a RefPack needs BExplains_RefPacks and BExplains_H3_RefPacks. Install them and restart ComfyUI."))
-            vae = nodes.VAELoader().load_vae(video_vae_name)[0]
-            pack = encode().encode(vae, frames[0], name, reference_megapixels=reference_megapixels, **{f"image_{i}": frame for i, frame in enumerate(frames[1:], 2)})[0]
+            pack = None
+            if frames:
+                vae = nodes.VAELoader().load_vae(video_vae_name)[0]
+                pack = encode().encode(vae, frames[0], name, reference_megapixels=reference_megapixels, **{f"image_{i}": frame for i, frame in enumerate(frames[1:], 2)})[0]
+            if audio is not None:
+                voice_pack = encode_audio().encode(nodes.VAELoader().load_vae(audio_vae_name)[0], audio, name)[0]
+                # one file holds both: the pictures and the voice, so the same pack gives the same face and voice
+                pack = voice_pack if pack is None else {**pack, "target": "h3_video", "source_target": "h3_video", "entries": pack["entries"] + voice_pack["entries"]}
             output["ui"] = ui.PreviewText(save().save(pack, f"{REFPACK_CATEGORIES[category]}/{name}.safetensors", overwrite)["ui"]["text"][0])
         packs = [{"alias": name or category, "role": category, "images": [_shrink(frame, reference_megapixels) for frame in frames]}] if frames else []
         return io.NodeOutput(packs, **output)

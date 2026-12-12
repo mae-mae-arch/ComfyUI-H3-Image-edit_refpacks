@@ -24,6 +24,7 @@
 - Choose a category, type a name and choose 1 to 4 Photos. It is usable right away in the Run (connect it to `extra_refpacks` of the RefPacks node).
 - To save it into `models/refpacks`, press **💾 Save RefPack** (only that node runs). It needs the Video VAE and BExplains RefPacks.
 - A normal Run never saves a RefPack (`save_now` is OFF).
+- **Voice:** add a voice sample (or connect Load Audio) to store the voice in the **same** RefPack as the pictures. It is meant for the H3 video workflow; this image workflow ignores the voice, but the pack still works. It needs the audio VAE.
 
 ### 🗂 RefPacks
 - Slots: 👤 Character 1, 👤 Character 2, 🏙 Location. Each slot only lists packs from the right folder (`characters` or `locations`).

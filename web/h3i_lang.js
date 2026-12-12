@@ -60,7 +60,8 @@ function applyGraph() {
         }
         for (const widget of node.widgets || []) {
             if (widget.name === "h3i_save_refpack") widget.label = texts.buttons.save_refpack[code];
-            if (widget.name.startsWith("h3i_upload_")) widget.label = texts.buttons.upload[code].replace("{n}", widget.name.slice(-1));
+            if (widget.name === "h3i_upload_voice") widget.label = texts.buttons.upload_voice[code];
+            else if (widget.name.startsWith("h3i_upload_")) widget.label = texts.buttons.upload[code].replace("{n}", widget.name.slice(-1));
         }
     }
     for (const group of graph._groups || []) {
@@ -97,9 +98,9 @@ function buildButton() {
 }
 
 // the built-in upload button exists only for the first image box of a node, so photos 2 to 4 get their own
-function addUploadButton(node, n) {
-    const widget = node.widgets.find((w) => w.name === `photo_${n}`);
-    const picker = Object.assign(document.createElement("input"), { type: "file", accept: "image/*" });
+function addUploadButton(node, n, accept = "image/*") {
+    const widget = node.widgets.find((w) => w.name === (n === "voice" ? "voice" : `photo_${n}`));
+    const picker = Object.assign(document.createElement("input"), { type: "file", accept });
     picker.onchange = async () => {
         const file = picker.files[0];
         if (!file) return;
@@ -115,7 +116,7 @@ function addUploadButton(node, n) {
     };
     const button = node.addWidget("button", `h3i_upload_${n}`, null, () => picker.click());
     button.serialize = false;
-    button.label = (texts?.buttons.upload[lang] ?? "📤 Upload Photo {n}").replace("{n}", n);
+    button.label = n === "voice" ? (texts?.buttons.upload_voice[lang] ?? "📤 Upload Voice") : (texts?.buttons.upload[lang] ?? "📤 Upload Photo {n}").replace("{n}", n);
 }
 
 // the Run result is only sent as data, so the viewer node draws its own read-only text box
@@ -167,5 +168,6 @@ app.registerExtension({
         button.serialize = false;
         button.label = texts?.buttons.save_refpack[lang] ?? "💾 I-save ang RefPack";
         for (const n of [2, 3, 4]) addUploadButton(node, n);
+        addUploadButton(node, "voice", "audio/*,video/*");
     },
 });

@@ -1,5 +1,5 @@
 {
-  "id": "d9fed602-cc3b-4702-9e26-00432bed8969",
+  "id": "6ea37cc4-e3d6-4676-ba6d-e4e63bec4165",
   "revision": 0,
   "last_node_id": 11,
   "last_link_id": 7,
@@ -497,7 +497,7 @@
       ],
       "size": [
         540,
-        1180
+        1330
       ],
       "flags": {},
       "order": 3,
@@ -561,6 +561,15 @@
           "link": null
         },
         {
+          "localized_name": "Voice",
+          "name": "voice",
+          "type": "COMBO",
+          "widget": {
+            "name": "voice"
+          },
+          "link": null
+        },
+        {
           "localized_name": "reference_megapixels",
           "name": "reference_megapixels",
           "type": "FLOAT",
@@ -588,6 +597,15 @@
           "link": null
         },
         {
+          "localized_name": "audio_vae_name",
+          "name": "audio_vae_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio_vae_name"
+          },
+          "link": null
+        },
+        {
           "localized_name": "save_now",
           "name": "save_now",
           "type": "BOOLEAN",
@@ -601,6 +619,13 @@
           "name": "images",
           "shape": 7,
           "type": "IMAGE",
+          "link": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "shape": 7,
+          "type": "AUDIO",
           "link": null
         }
       ],
@@ -621,9 +646,11 @@
         "None",
         "None",
         "None",
+        "None",
         0.3,
         false,
         "MINIMAX\\minimax_h3_video_vae_int8_convrot.safetensors",
+        "MINIMAX\\minimax_h3_audio_vae_fp32.safetensors",
         false,
         "image"
       ],
@@ -634,9 +661,11 @@
         "photo_2": "None",
         "photo_3": "None",
         "photo_4": "None",
+        "voice": "None",
         "reference_megapixels": 0.3,
         "overwrite": false,
         "video_vae_name": "MINIMAX\\minimax_h3_video_vae_int8_convrot.safetensors",
+        "audio_vae_name": "MINIMAX\\minimax_h3_audio_vae_fp32.safetensors",
         "save_now": false,
         "upload": "image"
       },
@@ -648,7 +677,7 @@
       "type": "H3ImageRefPacks",
       "pos": [
         1860,
-        1320
+        1460
       ],
       "size": [
         540,
@@ -954,6 +983,12 @@
       ],
       "outputs": [],
       "title": "📝 H3 Image Prompt Viewer — ito ang enhanced prompt",
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "enhanced_prompt": ""
+      },
       "color": "#233",
       "bgcolor": "#355"
     },
@@ -1003,10 +1038,10 @@
       "outputs": [],
       "title": "📋 Default Settings",
       "widgets_values": [
-        "## 📋 DEFAULT SETTINGS\n\n| Setting | Default | Paliwanag |\n|---|---|---|\n| aspect_ratio | 16:9 | para lang kapag walang ina-upload na larawan |\n| megapixels | **4** | 16 = mas malaki pero mabagal, may nakitang patch sa test |\n| seed | randomize | iba ang resulta kada Run |\n| steps | 6 | 4 kapag ON ang speed LoRA (kusa) |\n| cfg | 1.0 | 🔒 huwag galawin |\n| sampler / scheduler | euler / simple | |\n| denoise | 1.0 | |\n\n### ✨ Prompt Enhancer\n| Setting | Default |\n|---|---|\n| enhance_prompt | ON (OFF = mas mabilis) |\n| enhancer_seed | 0 |\n| max_length | 8196 |\n| thinking | ON |\n| temperature / top_k / top_p | 1.0 / 20 / 0.95 |\n| system_prompt / task_prompt | orihinal ng template | ✏️ puwedeng i-edit; panatilihin ang `{input text}` sa task_prompt |\n\n### 🧩 Image → RefPack (opsyonal)\n- Pumili ng category, ilagay ang pangalan, at pumili ng 1 hanggang 4 na Photo. Magagamit agad ito sa Run (ikabit sa `extra_refpacks` ng RefPacks node).\n- Para i-save sa `models/refpacks`: pindutin ang **💾 I-save ang RefPack** (ang node na iyon lang ang tatakbo). Kailangan ang Video VAE at ang BExplains RefPacks.\n- Hindi nase-save ang RefPack sa normal na Run (`save_now` ay OFF).\n\n### 🗂 RefPacks\n- Slots: 👤 Character 1, 👤 Character 2, 🏙 Location. Bawat slot ay nagpapakita lang ng pack sa tamang folder (`characters` o `locations`).\n- Isulat sa prompt ang `<pangalan_ng_pack>`, hal. `<babe> standing in <hotel>`. Awtomatiko itong gagawing `<Picture N>`.\n- May upload na larawan = `<Picture 1>`; ang mga RefPack ang kasunod.\n- image = **None** = RefPacks lang ang gagamitin. Basahin ang ✍️ Prompt Rules sa tabi ng Studio node.\n\n### LoRA\n| LoRA | Default | Lakas |\n|---|---|---|\n| ⚡ speed | OFF | 1.0 |\n| 🧑 realism | ON (`r34l1sm`) | 1.0 |\n| ➕ extra | OFF | 1.0 |\n\n### Save\n- **folder:** `H3_Image_Edit` (sa loob ng ComfyUI output). Para sa sarili mong folder, ilagay ang buong path, hal. `D:\\MyPictures\\H3`. Ginagawa ang folder kung wala pa.\n- **filename:** `h3_edit` (walang extension). Puwede ang `{date}` at `{time}`, hal. `babe_{date}`.\n- **format:** png (may kasamang workflow) / jpg / webp. **quality** 95 para sa jpg at webp.\n- **if_exists:** `add number` = hindi nagpapatong (`_2`, `_3`); `overwrite` = pinapalitan ang luma.\n\n### 🌐 Wika\nAng button sa ibaba ng screen ay nagpapalit ng **English** at **Taglish** para sa tooltips, notes, pamagat ng STEP at mga error message.\n\n### ⏱ Bilis sa RTX 5080 Laptop (4 MP)\n- Enhancer ON: mga 3 hanggang 3.5 minuto\n- Enhancer OFF + speed ON: mga 2 minuto\n- 16 MP, enhancer ON: mga 6 minuto"
+        "## 📋 DEFAULT SETTINGS\n\n| Setting | Default | Paliwanag |\n|---|---|---|\n| aspect_ratio | 16:9 | para lang kapag walang ina-upload na larawan |\n| megapixels | **4** | 16 = mas malaki pero mabagal, may nakitang patch sa test |\n| seed | randomize | iba ang resulta kada Run |\n| steps | 6 | 4 kapag ON ang speed LoRA (kusa) |\n| cfg | 1.0 | 🔒 huwag galawin |\n| sampler / scheduler | euler / simple | |\n| denoise | 1.0 | |\n\n### ✨ Prompt Enhancer\n| Setting | Default |\n|---|---|\n| enhance_prompt | ON (OFF = mas mabilis) |\n| enhancer_seed | 0 |\n| max_length | 8196 |\n| thinking | ON |\n| temperature / top_k / top_p | 1.0 / 20 / 0.95 |\n| system_prompt / task_prompt | orihinal ng template | ✏️ puwedeng i-edit; panatilihin ang `{input text}` sa task_prompt |\n\n### 🧩 Image → RefPack (opsyonal)\n- Pumili ng category, ilagay ang pangalan, at pumili ng 1 hanggang 4 na Photo. Magagamit agad ito sa Run (ikabit sa `extra_refpacks` ng RefPacks node).\n- Para i-save sa `models/refpacks`: pindutin ang **💾 I-save ang RefPack** (ang node na iyon lang ang tatakbo). Kailangan ang Video VAE at ang BExplains RefPacks.\n- Hindi nase-save ang RefPack sa normal na Run (`save_now` ay OFF).\n- **Voice:** maglagay ng sample ng boses (o ikabit ang Load Audio) para isama ang boses sa **iisang** RefPack kasama ng mga larawan. Para ito sa H3 video workflow; hindi ginagamit ng image workflow na ito ang boses, pero gumagana pa rin ang pack. Kailangan ang audio VAE.\n\n### 🗂 RefPacks\n- Slots: 👤 Character 1, 👤 Character 2, 🏙 Location. Bawat slot ay nagpapakita lang ng pack sa tamang folder (`characters` o `locations`).\n- Isulat sa prompt ang `<pangalan_ng_pack>`, hal. `<babe> standing in <hotel>`. Awtomatiko itong gagawing `<Picture N>`.\n- May upload na larawan = `<Picture 1>`; ang mga RefPack ang kasunod.\n- image = **None** = RefPacks lang ang gagamitin. Basahin ang ✍️ Prompt Rules sa tabi ng Studio node.\n\n### LoRA\n| LoRA | Default | Lakas |\n|---|---|---|\n| ⚡ speed | OFF | 1.0 |\n| 🧑 realism | ON (`r34l1sm`) | 1.0 |\n| ➕ extra | OFF | 1.0 |\n\n### Save\n- **folder:** `H3_Image_Edit` (sa loob ng ComfyUI output). Para sa sarili mong folder, ilagay ang buong path, hal. `D:\\MyPictures\\H3`. Ginagawa ang folder kung wala pa.\n- **filename:** `h3_edit` (walang extension). Puwede ang `{date}` at `{time}`, hal. `babe_{date}`.\n- **format:** png (may kasamang workflow) / jpg / webp. **quality** 95 para sa jpg at webp.\n- **if_exists:** `add number` = hindi nagpapatong (`_2`, `_3`); `overwrite` = pinapalitan ang luma.\n\n### 🌐 Wika\nAng button sa ibaba ng screen ay nagpapalit ng **English** at **Taglish** para sa tooltips, notes, pamagat ng STEP at mga error message.\n\n### ⏱ Bilis sa RTX 5080 Laptop (4 MP)\n- Enhancer ON: mga 3 hanggang 3.5 minuto\n- Enhancer OFF + speed ON: mga 2 minuto\n- 16 MP, enhancer ON: mga 6 minuto"
       ],
       "widgets_values_named": {
-        "text": "## 📋 DEFAULT SETTINGS\n\n| Setting | Default | Paliwanag |\n|---|---|---|\n| aspect_ratio | 16:9 | para lang kapag walang ina-upload na larawan |\n| megapixels | **4** | 16 = mas malaki pero mabagal, may nakitang patch sa test |\n| seed | randomize | iba ang resulta kada Run |\n| steps | 6 | 4 kapag ON ang speed LoRA (kusa) |\n| cfg | 1.0 | 🔒 huwag galawin |\n| sampler / scheduler | euler / simple | |\n| denoise | 1.0 | |\n\n### ✨ Prompt Enhancer\n| Setting | Default |\n|---|---|\n| enhance_prompt | ON (OFF = mas mabilis) |\n| enhancer_seed | 0 |\n| max_length | 8196 |\n| thinking | ON |\n| temperature / top_k / top_p | 1.0 / 20 / 0.95 |\n| system_prompt / task_prompt | orihinal ng template | ✏️ puwedeng i-edit; panatilihin ang `{input text}` sa task_prompt |\n\n### 🧩 Image → RefPack (opsyonal)\n- Pumili ng category, ilagay ang pangalan, at pumili ng 1 hanggang 4 na Photo. Magagamit agad ito sa Run (ikabit sa `extra_refpacks` ng RefPacks node).\n- Para i-save sa `models/refpacks`: pindutin ang **💾 I-save ang RefPack** (ang node na iyon lang ang tatakbo). Kailangan ang Video VAE at ang BExplains RefPacks.\n- Hindi nase-save ang RefPack sa normal na Run (`save_now` ay OFF).\n\n### 🗂 RefPacks\n- Slots: 👤 Character 1, 👤 Character 2, 🏙 Location. Bawat slot ay nagpapakita lang ng pack sa tamang folder (`characters` o `locations`).\n- Isulat sa prompt ang `<pangalan_ng_pack>`, hal. `<babe> standing in <hotel>`. Awtomatiko itong gagawing `<Picture N>`.\n- May upload na larawan = `<Picture 1>`; ang mga RefPack ang kasunod.\n- image = **None** = RefPacks lang ang gagamitin. Basahin ang ✍️ Prompt Rules sa tabi ng Studio node.\n\n### LoRA\n| LoRA | Default | Lakas |\n|---|---|---|\n| ⚡ speed | OFF | 1.0 |\n| 🧑 realism | ON (`r34l1sm`) | 1.0 |\n| ➕ extra | OFF | 1.0 |\n\n### Save\n- **folder:** `H3_Image_Edit` (sa loob ng ComfyUI output). Para sa sarili mong folder, ilagay ang buong path, hal. `D:\\MyPictures\\H3`. Ginagawa ang folder kung wala pa.\n- **filename:** `h3_edit` (walang extension). Puwede ang `{date}` at `{time}`, hal. `babe_{date}`.\n- **format:** png (may kasamang workflow) / jpg / webp. **quality** 95 para sa jpg at webp.\n- **if_exists:** `add number` = hindi nagpapatong (`_2`, `_3`); `overwrite` = pinapalitan ang luma.\n\n### 🌐 Wika\nAng button sa ibaba ng screen ay nagpapalit ng **English** at **Taglish** para sa tooltips, notes, pamagat ng STEP at mga error message.\n\n### ⏱ Bilis sa RTX 5080 Laptop (4 MP)\n- Enhancer ON: mga 3 hanggang 3.5 minuto\n- Enhancer OFF + speed ON: mga 2 minuto\n- 16 MP, enhancer ON: mga 6 minuto"
+        "text": "## 📋 DEFAULT SETTINGS\n\n| Setting | Default | Paliwanag |\n|---|---|---|\n| aspect_ratio | 16:9 | para lang kapag walang ina-upload na larawan |\n| megapixels | **4** | 16 = mas malaki pero mabagal, may nakitang patch sa test |\n| seed | randomize | iba ang resulta kada Run |\n| steps | 6 | 4 kapag ON ang speed LoRA (kusa) |\n| cfg | 1.0 | 🔒 huwag galawin |\n| sampler / scheduler | euler / simple | |\n| denoise | 1.0 | |\n\n### ✨ Prompt Enhancer\n| Setting | Default |\n|---|---|\n| enhance_prompt | ON (OFF = mas mabilis) |\n| enhancer_seed | 0 |\n| max_length | 8196 |\n| thinking | ON |\n| temperature / top_k / top_p | 1.0 / 20 / 0.95 |\n| system_prompt / task_prompt | orihinal ng template | ✏️ puwedeng i-edit; panatilihin ang `{input text}` sa task_prompt |\n\n### 🧩 Image → RefPack (opsyonal)\n- Pumili ng category, ilagay ang pangalan, at pumili ng 1 hanggang 4 na Photo. Magagamit agad ito sa Run (ikabit sa `extra_refpacks` ng RefPacks node).\n- Para i-save sa `models/refpacks`: pindutin ang **💾 I-save ang RefPack** (ang node na iyon lang ang tatakbo). Kailangan ang Video VAE at ang BExplains RefPacks.\n- Hindi nase-save ang RefPack sa normal na Run (`save_now` ay OFF).\n- **Voice:** maglagay ng sample ng boses (o ikabit ang Load Audio) para isama ang boses sa **iisang** RefPack kasama ng mga larawan. Para ito sa H3 video workflow; hindi ginagamit ng image workflow na ito ang boses, pero gumagana pa rin ang pack. Kailangan ang audio VAE.\n\n### 🗂 RefPacks\n- Slots: 👤 Character 1, 👤 Character 2, 🏙 Location. Bawat slot ay nagpapakita lang ng pack sa tamang folder (`characters` o `locations`).\n- Isulat sa prompt ang `<pangalan_ng_pack>`, hal. `<babe> standing in <hotel>`. Awtomatiko itong gagawing `<Picture N>`.\n- May upload na larawan = `<Picture 1>`; ang mga RefPack ang kasunod.\n- image = **None** = RefPacks lang ang gagamitin. Basahin ang ✍️ Prompt Rules sa tabi ng Studio node.\n\n### LoRA\n| LoRA | Default | Lakas |\n|---|---|---|\n| ⚡ speed | OFF | 1.0 |\n| 🧑 realism | ON (`r34l1sm`) | 1.0 |\n| ➕ extra | OFF | 1.0 |\n\n### Save\n- **folder:** `H3_Image_Edit` (sa loob ng ComfyUI output). Para sa sarili mong folder, ilagay ang buong path, hal. `D:\\MyPictures\\H3`. Ginagawa ang folder kung wala pa.\n- **filename:** `h3_edit` (walang extension). Puwede ang `{date}` at `{time}`, hal. `babe_{date}`.\n- **format:** png (may kasamang workflow) / jpg / webp. **quality** 95 para sa jpg at webp.\n- **if_exists:** `add number` = hindi nagpapatong (`_2`, `_3`); `overwrite` = pinapalitan ang luma.\n\n### 🌐 Wika\nAng button sa ibaba ng screen ay nagpapalit ng **English** at **Taglish** para sa tooltips, notes, pamagat ng STEP at mga error message.\n\n### ⏱ Bilis sa RTX 5080 Laptop (4 MP)\n- Enhancer ON: mga 3 hanggang 3.5 minuto\n- Enhancer OFF + speed ON: mga 2 minuto\n- 16 MP, enhancer ON: mga 6 minuto"
       },
       "color": "#432",
       "bgcolor": "#000"

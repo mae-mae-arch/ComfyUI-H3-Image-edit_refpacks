@@ -11,7 +11,7 @@ MiniMax H3 Image editing in eight nodes (Character x2 + Location RefPack slots, 
 | 🎨 H3 Image Studio | larawan, prompt, opsyonal na dagdag na reference |
 | 💾 H3 Image Save | PNG sa folder na pipiliin mo |
 
-Workflow: `workflows/H3_Image_Edit_Studio_v10.json`
+Workflow: `workflows/H3_Image_Edit_Studio_v11.json`
 
 Ang orihinal na utos at template ng prompt enhancer ay nasa `prompts/` (ito ang default ng mga textbox sa Enhancer node). Walang kailangang i-install na dependency.
 
@@ -30,3 +30,6 @@ Enhancer: prompts/task_prompt.txt understands the prompt format and RefPack grou
 
 ## Prompt Viewer
 The 📝 H3 Image Prompt Viewer node shows the prompt that is really sent to the model (connect Studio final_prompt to it). A long, detailed text means the Prompt Enhancer works; text identical to what you typed means it is OFF.
+
+## Voice in the same RefPack
+The Image to RefPack node can add a voice sample (Voice, or a Load Audio node) so the pictures and the voice are saved in one RefPack file. The voice is for the H3 video workflow; this image workflow ignores it.
