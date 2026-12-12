@@ -1,4 +1,4 @@
 __pycache__/
 # older workflow versions stay local; only the latest is published
 workflows/H3_Image_Edit_Studio.json
-workflows/H3_Image_Edit_Studio_v[2-8].json
+workflows/H3_Image_Edit_Studio_v[2-9].json

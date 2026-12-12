@@ -377,6 +377,23 @@ class H3ImageStudio(io.ComfyNode):
         return io.NodeOutput(result.out(0), pictures[0], final_prompt, expand=g.finalize())
 
 
+class H3ImagePromptViewer(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="H3ImagePromptViewer",
+            display_name="📝 H3 Image Prompt Viewer",
+            category=CATEGORY,
+            description="Ipinapakita ang prompt na talagang ipinasok sa model. Kung gumagana ang Prompt Enhancer, mahaba at detalyado ito. Kung kapareho lang ng isinulat mo, OFF o hindi gumana ang enhancer.",
+            is_output_node=True,
+            inputs=[io.String.Input("final_prompt", force_input=True, tooltip="Ikabit sa final_prompt output ng Studio node.")],
+        )
+
+    @classmethod
+    def execute(cls, final_prompt):
+        return io.NodeOutput(ui=ui.PreviewText(f"[{len(final_prompt.split())} words]\n\n{final_prompt}"))
+
+
 class H3ImageSave(io.ComfyNode):
     @classmethod
     def define_schema(cls):
@@ -432,7 +449,7 @@ class H3ImageSave(io.ComfyNode):
 
 class H3ImageStudioExtension(ComfyExtension):
     async def get_node_list(self):
-        return [H3ImageModels, H3ImageSettings, H3ImagePromptEnhancer, H3ImageMakeRefPack, H3ImageRefPacks, H3ImageStudio, H3ImageSave]
+        return [H3ImageModels, H3ImageSettings, H3ImagePromptEnhancer, H3ImageMakeRefPack, H3ImageRefPacks, H3ImageStudio, H3ImagePromptViewer, H3ImageSave]
 
 
 async def comfy_entrypoint():

@@ -116,6 +116,13 @@
       "outputs": {
         "saved_path": "Full path of the last saved file."
       }
+    },
+    "H3ImagePromptViewer": {
+      "description": "Shows the prompt that is really sent to the model. If the Prompt Enhancer works, it is long and detailed. If it is the same as what you typed, the enhancer is OFF or did not work.",
+      "inputs": {
+        "final_prompt": "Connect to the final_prompt output of the Studio node."
+      },
+      "outputs": {}
     }
   },
   "slots": {
@@ -130,6 +137,10 @@
     [
       "💾 H3 Image Save — resulta",
       "💾 H3 Image Save — result"
+    ],
+    [
+      "📝 H3 Image Prompt Viewer — ito ang enhanced prompt",
+      "📝 H3 Image Prompt Viewer — the enhanced prompt"
     ]
   ],
   "groups": [
